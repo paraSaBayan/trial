@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Invitation</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        
+        .envelope {
+            perspective: 1000px;
+        }
+        
+        .envelope-inner {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-in-out;
+        }
+        
+        .envelope-front, .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .envelope-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+        }
+        
+        .envelope-flap {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #d4d4d4;
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 2;
+        }
+        
+        .envelope:hover .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        
+        .envelope-opened .envelope-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .envelope-opened .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        
+        .invitation-text {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .couple-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #d4af37, #f1c27d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .gold-border {
+            border: 2px solid #d4af37;
+        }
+        
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+            background: rgba(0, 0, 0, 0.9);
+        }
+        
+        .audio-wave {
+            display: none;
+            width: 30px;
+            height: 20px;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        
+        .audio-wave span {
+            width: 3px;
+            height: 100%;
+            background-color: #d4af37;
+            border-radius: 3px;
+            transform-origin: bottom;
+            animation: audio-wave 1.5s ease infinite alternate;
+        }
+        
+        .audio-wave span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .audio-wave span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .audio-wave span:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+        
+        .audio-wave span:nth-child(5) {
+            animation-delay: 0.8s;
+        }
+        
+        @keyframes audio-wave {
+            0% {
+                transform: scaleY(0.2);
+            }
+            100% {
+                transform: scaleY(1);
+            }
+        }
+        
+        .audio-playing .audio-wave {
+            display: flex;
+        }
+        
+        .audio-playing .music-icon {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen overflow-x-hidden">
+    <!-- Envelope Landing Page -->
+    <div id="landing" class="fixed inset-0 bg-gray-900 flex flex-col items-center justify-center z-50 transition-opacity duration-1000">
+        <div class="envelope mb-8 cursor-pointer" id="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-inner">
+                <div class="envelope-front flex flex-col items-center justify-center">
+                    <i data-feather="heart" class="text-red-500 w-12 h-12 mb-4"></i>
+                    <h2 class="text-xl font-bold text-gray-700">You're Invited</h2>
+                </div>
+                <div class="envelope-back flex flex-col items-center justify-center">
+                    <p class="text-gray-700 text-center mb-4">Join us in celebrating our love</p>
+                    <button class="px-4 py-2 bg-gray-800 text-gray-100 rounded-full mt-4 hover:bg-gray-700 transition" id="open-invitation">
+                        Open Invitation
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="text-gray-400 mt-8 animate-pulse">Click the envelope to open</p>
+    </div>
+
+    <!-- Main Content (initially hidden) -->
+    <div id="main-content" class="hidden">
+        <!-- Hero Section -->
+        <section class="relative h-screen flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-gray-900 to-gray-800 opacity-90 z-0"></div>
+            <div class="absolute inset-0 bg-[url('http://static.photos/vintage/1200x630/5')] bg-cover bg-center opacity-20 z-0"></div>
+            
+            <div class="container mx-auto px-6 z-10 text-center" data-aos="fade-up">
+                <h4 class="text-xl text-gray-400 mb-2 font-light">We're getting married</h4>
+                <h1 class="couple-name mb-6">Alex & Sam</h1>
+                <p class="text-lg text-gray-300 max-w-2xl mx-auto mb-8">Join us as we begin our new journey together</p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#details" class="px-6 py-3 bg-gradient-to-r from-yellow-600 to-yellow-700 text-white rounded-full hover:opacity-90 transition">Wedding Details</a>
+                    <a href="#rsvp" class="px-6 py-3 border border-yellow-600 text-yellow-500 rounded-full hover:bg-yellow-600 hover:text-white transition">RSVP</a>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 left-0 right-0 flex justify-center animate-bounce">
+                <a href="#story" class="text-gray-400 hover:text-yellow-500 transition">
+                    <i data-feather="chevron-down" class="w-8 h-8"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Our Story Section -->
+        <section id="story" class="py-20 bg-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-16 text-white" data-aos="fade-up">Our Love Story</h2>
+                
+                <div class="max-w-4xl mx-auto">
+                    <!-- Timeline Item 1 -->
+                    <div class="relative pl-8 sm:pl-32 py-6 group" data-aos="fade-right">
+                        <div class="flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-yellow-500 before:top-4">
+                            <time class="sm:absolute left-0 mt-1 sm:mt-0 text-yellow-500 text-lg font-bold">2017</time>
+                            <div class="text-xl font-bold text-white mb-1 sm:mb-0">First Meeting</div>
+                        </div>
+                        <div class="text-gray-300 pl-0 sm:pl-32">We met at a mutual friend's birthday party where we instantly connected over our love for travel and adventure.</div>
+                    </div>
+                    
+                    <!-- Timeline Item 2 -->
+                    <div class="relative pl-8 sm:pl-32 py-6 group" data-aos="fade-right" data-aos-delay="100">
+                        <div class="flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-yellow-500 before:top-4">
+                            <time class="sm:absolute left-0 mt-1 sm:mt-0 text-yellow-500 text-lg font-bold">2019</time>
+                            <div class="text-xl font-bold text-white mb-1 sm:mb-0">First Date</div>
+                        </div>
+                        <div class="text-gray-300 pl-0 sm:pl-32">Our first official date was at a cozy coffee shop downtown. We talked for hours and knew this was something special.</div>
+                    </div>
+                    
+                    <!-- Timeline Item 3 -->
+                    <div class="relative pl-8 sm:pl-32 py-6 group" data-aos="fade-right" data-aos-delay="200">
+                        <div class="flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-yellow-500 before:top-4">
+                            <time class="sm:absolute left-0 mt-1 sm:mt-0 text-yellow-500 text-lg font-bold">2021</time>
+                            <div class="text-xl font-bold text-white mb-1 sm:mb-0">Moving In Together</div>
+                        </div>
+                        <div class="text-gray-300 pl-0 sm:pl-32">We took the big step of moving in together and adopted our dog, Charlie. Our little family was complete.</div>
+                    </div>
+                    
+                    <!-- Timeline Item 4 -->
+                    <div class="relative pl-8 sm:pl-32 py-6 group" data-aos="fade-right" data-aos-delay="300">
+                        <div class="flex flex-col sm:flex-row items-start mb-1 group-last:before:hidden before:absolute before:left-2 sm:before:left-0 before:h-full before:px-px before:bg-yellow-500 before:top-4">
+                            <time class="sm:absolute left-0 mt-1 sm:mt-0 text-yellow-500 text-lg font-bold">2023</time>
+                            <div class="text-xl font-bold text-white mb-1 sm:mb-0">The Proposal</div>
+                        </div>
+                        <div class="text-gray-300 pl-0 sm:pl-32">On a trip to Bali, Alex proposed at sunset on the beach. Of course, Sam said yes!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wedding Details Section -->
+        <section id="details" class="py-20 bg-gray-900">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-16 text-white" data-aos="fade-up">Wedding Details</h2>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- When -->
+                    <div class="bg-gray-800 p-8 rounded-lg text-center" data-aos="fade-up">
+                        <div class="bg-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i data-feather="calendar" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">When</h3>
+                        <p class="text-gray-300 mb-2">Saturday, June 15, 2024</p>
+                        <p class="text-gray-300">Ceremony at 4:00 PM</p>
+                    </div>
+                    
+                    <!-- Where -->
+                    <div class="bg-gray-800 p-8 rounded-lg text-center" data-aos="fade-up" data-aos-delay="100">
+                        <div class="bg-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i data-feather="map-pin" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Where</h3>
+                        <p class="text-gray-300 mb-2">The Grand Estate</p>
+                        <p class="text-gray-300">123 Garden Lane, Riverside</p>
+                    </div>
+                    
+                    <!-- Attire -->
+                    <div class="bg-gray-800 p-8 rounded-lg text-center" data-aos="fade-up" data-aos-delay="200">
+                        <div class="bg-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i data-feather="users" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Attire</h3>
+                        <p class="text-gray-300 mb-2">Semi-Formal</p>
+                        <p class="text-gray-300">Garden party chic</p>
+                    </div>
+                </div>
+                
+                <div class="mt-16 max-w-4xl mx-auto" data-aos="fade-up">
+                    <div class="bg-gray-800 p-8 rounded-lg">
+                        <h3 class="text-xl font-bold mb-4 text-white text-center">Additional Information</h3>
+                        <p class="text-gray-300 mb-4">The ceremony will be held outdoors in the garden, followed by cocktails and dinner in the grand ballroom. Please RSVP by May 15th.</p>
+                        <p class="text-gray-300">Parking is available onsite, and shuttle service will be provided from select hotels.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section class="py-20 bg-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center mb-16 text-white" data-aos="fade-up">Our Moments</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up">
+                        <img src="http://static.photos/people/640x360/1" alt="Couple photo 1" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="100">
+                        <img src="http://static.photos/travel/640x360/2" alt="Couple photo 2" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="200">
+                        <img src="http://static.photos/nature/640x360/3" alt="Couple photo 3" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="300">
+                        <img src="http://static.photos/people/640x360/4" alt="Couple photo 4" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up">
+                        <img src="http://static.photos/travel/640x360/5" alt="Couple photo 5" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="100">
+                        <img src="http://static.photos/nature/640x360/6" alt="Couple photo 6" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="200">
+                        <img src="http://static.photos/people/640x360/7" alt="Couple photo 7" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="relative group overflow-hidden rounded-lg" data-aos="fade-up" data-aos-delay="300">
+                        <img src="http://static.photos/travel/640x360/8" alt="Couple photo 8" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                            <i data-feather="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP Section -->
+        <section id="rsvp" class="py-20 bg-gray-900">
+            <div class="container mx-auto px-6">
+                <div class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-lg" data-aos="fade-up">
+                    <h2 class="text-3xl font-bold text-center mb-8 text-white">RSVP</h2>
+                    <form class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-gray-300 mb-2">Full Name</label>
+                            <input type="text" id="name" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600 text-white transition" placeholder="Your name">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-gray-300 mb-2">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600 text-white transition" placeholder="Your email">
+                        </div>
+                        <div>
+                            <label for="guests" class="block text-gray-300 mb-2">Number of Guests</label>
+                            <select id="guests" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600 text-white transition">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 mb-2">Will you be attending?</label>
+                            <div class="flex space-x-4">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="attending" value="yes" class="text-yellow-600 focus:ring-yellow-600 bg-gray-700" checked>
+                                    <span class="ml-2 text-gray-300">Yes, I'll be there</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="attending" value="no" class="text-yellow-600 focus:ring-yellow-600 bg-gray-700">
+                                    <span class="ml-2 text-gray-300">No, I can't come</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="message" class="block text-gray-300 mb-2">Message (Optional)</label>
+                            <textarea id="message" rows="4" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600 text-white transition" placeholder="Share your excitement or dietary restrictions..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-yellow-600 to-yellow-700 text-white rounded-lg hover:opacity-90 transition font-bold">
+                            Submit RSVP
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 bg-gray-900 border-t border-gray-800">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="couple-name text-4xl mb-6">Alex & Sam</h2>
+                <p class="text-gray-400 mb-8">June 15, 2024</p>
+                
+                <div class="flex justify-center space-x-6 mb-8">
+                    <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                        <i data-feather="instagram" class="w-6 h-6"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                        <i data-feather="facebook" class="w-6 h-6"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-yellow-500 transition">
+                        <i data-feather="twitter" class="w-6 h-6"></i>
+                    </a>
+                </div>
+                
+                <p class="text-gray-500 text-sm">Made with love</p>
+            </div>
+        </footer>
+        
+        <!-- Music Control -->
+        <div class="music-control" id="music-control">
+            <div class="music-icon">
+                <i data-feather="music" class="text-yellow-500 w-6 h-6"></i>
+            </div>
+            <div class="audio-wave">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <!-- Audio Element -->
+        <audio id="bg-music" loop>
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+        
+        // Initialize feather icons
+        feather.replace();
+        
+        // Envelope animation
+        document.getElementById('envelope').addEventListener('click', function() {
+            this.classList.add('envelope-opened');
+            
+            // After envelope opens, show the button
+            setTimeout(() => {
+                document.getElementById('open-invitation').style.display = 'block';
+            }, 500);
+        });
+        
+        // Open invitation button
+        document.getElementById('open-invitation').addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            // Fade out landing page
+            document.getElementById('landing').style.opacity = '0';
+            
+            // After fade out, hide landing and show main content
+            setTimeout(() => {
+                document.getElementById('landing').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                
+                // Play background music
+                document.getElementById('bg-music').play();
+                document.getElementById('music-control').classList.add('audio-playing');
+            }, 1000);
+        });
+        
+        // Toggle music
+        document.getElementById('music-control').addEventListener('click', function() {
+            const music = document.getElementById('bg-music');
+            
+            if (music.paused) {
+                music.play();
+                this.classList.add('audio-playing');
+            } else {
+                music.pause();
+                this.classList.remove('audio-playing');
+            }
+        });
+        
+        // Add smooth scrolling to all links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
